@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMPN 25 Basket — Sistem Penilaian &amp; Presensi Bola Basket</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Outfit', system-ui, sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    @media print {
+      aside, header, .no-print { display: none !important; }
+      main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      .lg\:pl-64 { padding-left: 0 !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar Desktop -->
+    <aside class="no-print hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col border-r border-slate-200 bg-white">
+      <div class="flex h-16 items-center gap-3 border-b border-slate-200 px-5">
+        <div id="sidebar-logo-slot" class="shrink-0"></div>
+        <span class="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap truncate">
+          SMPN 25 Basket
+        </span>
+      </div>
+
+      <nav class="flex-1 space-y-1 px-3 py-5">
+        <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap">
+          <span>Beranda</span>
+        </button>
+        <button data-tab="penilaian" onclick="switchTab('penilaian')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap">
+          <span>Penilaian Sesi</span>
+        </button>
+        <button data-tab="peserta" onclick="switchTab('peserta')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap">
+          <span>Peserta &amp; Jenjang</span>
+        </button>
+        <button data-tab="materi" onclick="switchTab('materi')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap">
+          <span>Materi Minggu &amp; Kamis</span>
+        </button>
+        <button data-tab="rekap" onclick="switchTab('rekap')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap">
+          <span>Rekap &amp; Bukti</span>
+        </button>
+      </nav>
+
+      <div class="border-t border-slate-200 p-4 space-y-2">
+        <p class="text-xs text-slate-500">
+          Jadwal Rutin: <span class="font-semibold text-slate-700">Minggu &amp; Kamis</span>
+        </p>
+        <button onclick="resetDemoData()" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          Reset Data Contoh
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex flex-1 flex-col lg:pl-64 min-w-0">
+      <!-- Top Bar -->
+      <header class="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 sm:px-8 backdrop-blur-xs">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="mobile-logo-slot" class="lg:hidden shrink-0"></div>
+          <div class="flex items-center gap-2 text-sm truncate">
+            <span class="font-medium text-slate-500 whitespace-nowrap">Basket</span>
+            <span class="text-slate-300">/</span>
+            <span id="breadcrumb-label" class="font-semibold text-slate-900 truncate">Beranda</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchTab('penilaian')" class="rounded-lg bg-orange-600 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-700 whitespace-nowrap">
+            Input Penilaian
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Tabs -->
+      <div class="no-print lg:hidden border-b border-slate-200 bg-white px-4 py-2 overflow-x-auto flex gap-1">
+        <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-btn-m rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap">Beranda</button>
+        <button data-tab="penilaian" onclick="switchTab('penilaian')" class="nav-btn-m rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap">Penilaian</button>
+        <button data-tab="peserta" onclick="switchTab('peserta')" class="nav-btn-m rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap">Peserta</button>
+        <button data-tab="materi" onclick="switchTab('materi')" class="nav-btn-m rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap">Minggu &amp; Kamis</button>
+        <button data-tab="rekap" onclick="switchTab('rekap')" class="nav-btn-m rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap">Rekap &amp; Bukti</button>
+      </div>
+
+      <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+
+        <!-- TAB 0: BERANDA (RINGKASAN) -->
+        <section id="tab-beranda" class="tab-panel space-y-8">
+          <!-- Hero Banner -->
+          <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
+            <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <div class="relative z-10 flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+                <div>
+                  <div class="flex items-center gap-3">
+                    <div id="hero-logo-slot" class="shrink-0"></div>
+                    <p class="text-xs font-medium text-orange-400">
+                      SMP Negeri 25 Kota Bekasi · Ekstrakurikuler Bola Basket · Minggu &amp; Kamis
+                    </p>
+                  </div>
+                  <h1 class="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    Pantau Kemajuan Teknik &amp; Kedisiplinan Skuad Basket
+                  </h1>
+                  <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
+                    Catat penilaian rubrik teknik dasar setiap pertemuan hari Minggu dan Kamis, kelola peserta lintas jenjang kelas, serta verifikasi bukti keterangan sakit, ijin, atau alpa secara terpusat.
+                  </p>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                  <button onclick="switchTab('penilaian')" class="rounded-lg bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-500">
+                    Mulai Penilaian Sesi
+                  </button>
+                  <button onclick="switchTab('materi')" class="rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800">
+                    Atur Materi Minggu &amp; Kamis
+                  </button>
+                </div>
+              </div>
+
+              <!-- Visual Lapangan Basket -->
+              <div class="relative min-h-52 lg:col-span-5 bg-gradient-to-br from-amber-900/60 via-slate-900 to-slate-950 flex items-center justify-center overflow-hidden">
+                <svg viewBox="0 0 400 260" class="h-full w-full opacity-35" fill="none" stroke="#f97316" stroke-width="2">
+                  <rect x="20" y="20" width="360" height="220" rx="6" />
+                  <line x1="200" y1="20" x2="200" y2="240" />
+                  <circle cx="200" cy="130" r="36" />
+                  <path d="M20 55 H90 A75 75 0 0 1 90 205 H20" />
+                  <path d="M380 55 H310 A75 75 0 0 0 310 205 H380" />
+                  <circle cx="48" cy="130" r="8" stroke="#ffffff" />
+                  <circle cx="352" cy="130" r="8" stroke="#ffffff" />
+                </svg>
+                <div id="hero-latest-sesi" class="absolute bottom-4 left-4 right-4 rounded-lg border border-white/15 bg-slate-950/85 px-4 py-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Kartu KPI -->
+          <div id="kpi-strip" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+
+          <!-- Grafik Jenjang & Jadwal Minggu/Kamis -->
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div class="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-6">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                  <h2 class="font-display text-base font-semibold text-slate-900">Rata-Rata Nilai per Jenjang Kelas</h2>
+                  <p class="mt-0.5 text-xs text-slate-500">Perbandingan capaian teknik peserta berdasarkan kelas</p>
+                </div>
+                <button onclick="switchTab('peserta')" class="text-xs font-semibold text-orange-600 hover:text-orange-700">Lihat Peserta →</button>
+              </div>
+              <div id="beranda-chart-jenjang" class="mt-5 space-y-4"></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-6">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                  <h2 class="font-display text-base font-semibold text-slate-900">Materi Kegiatan Minggu &amp; Kamis</h2>
+                  <p class="mt-0.5 text-xs text-slate-500">Klik sesi untuk langsung mengisi presensi &amp; skor</p>
+                </div>
+                <button onclick="switchTab('materi')" class="text-xs font-semibold text-orange-600 hover:text-orange-700">Kelola Jadwal →</button>
+              </div>
+              <div id="beranda-jadwal-list" class="mt-3 divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <!-- Catatan Sakit, Ijin & Alpa Terbaru -->
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
+              <div>
+                <h2 class="font-display text-base font-semibold text-slate-900">Catatan Sakit, Ijin &amp; Alpa beserta Bukti Keterangan</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Verifikasi kelengkapan lampiran surat dokter atau surat ijin peserta</p>
+              </div>
+              <button onclick="switchTab('rekap')" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                Lihat Arsip Lengkap
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                    <th class="px-6 py-3">Peserta</th>
+                    <th class="px-4 py-3">Jenjang</th>
+                    <th class="px-4 py-3">Sesi &amp; Tanggal</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Bukti Keterangan</th>
+                    <th class="px-6 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="beranda-absen-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: PENILAIAN SESI -->
+        <section id="tab-penilaian" class="tab-panel hidden space-y-5">
+          <div class="rounded-xl border border-slate-200 bg-white p-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <p class="text-xs font-semibold text-orange-600" id="active-sesi-meta">Jadwal Latihan</p>
+                <h2 class="mt-0.5 font-display text-xl font-bold text-slate-900" id="active-sesi-title">-</h2>
+                <p class="mt-1 text-sm text-slate-500" id="active-sesi-desc">-</p>
+              </div>
+              <div class="no-print flex flex-wrap items-center gap-2">
+                <select id="select-sesi" onchange="onChangeSesi(this.value)" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"></select>
+                <select id="filter-jenjang-nilai" onchange="renderPenilaian()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800">
+                  <option value="Semua">Semua Jenjang</option>
+                  <option value="Kelas 7">Kelas 7</option>
+                  <option value="Kelas 8">Kelas 8</option>
+                  <option value="Kelas 9">Kelas 9</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                    <th class="px-5 py-3.5">Peserta &amp; Jenjang</th>
+                    <th class="px-4 py-3.5">Presensi (Hadir / S / I / A)</th>
+                    <th class="px-3 py-3.5 text-center">Dribble</th>
+                    <th class="px-3 py-3.5 text-center">Passing</th>
+                    <th class="px-3 py-3.5 text-center">Shooting</th>
+                    <th class="px-3 py-3.5 text-center">Kerja Sama</th>
+                    <th class="px-4 py-3.5 text-right">Nilai Akhir</th>
+                    <th class="px-5 py-3.5">Bukti Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-penilaian" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PESERTA & JENJANG -->
+        <section id="tab-peserta" class="tab-panel hidden space-y-5">
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 class="font-display text-base font-bold text-slate-900">Tambah Peserta Baru</h2>
+            <form onsubmit="addPeserta(event)" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-5">
+              <input id="inp-nama" type="text" required placeholder="Nama lengkap peserta..." class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <select id="inp-jenjang" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="Kelas 7">Kelas 7</option>
+                <option value="Kelas 8">Kelas 8</option>
+                <option value="Kelas 9">Kelas 9</option>
+              </select>
+              <input id="inp-nomor" type="text" maxlength="3" placeholder="No. Punggung (07)" class="rounded-lg border border-slate-300 px-3 py-2 font-mono-num text-sm" />
+              <button type="submit" class="rounded-lg bg-orange-600 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-700">
+                + Tambah Peserta
+              </button>
+            </form>
+          </div>
+
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
+              <span class="text-xs font-semibold text-slate-700">Daftar Peserta &amp; Jenjang Kelas</span>
+              <div class="flex items-center gap-2">
+                <select id="filter-jenjang-peserta" onchange="renderPeserta()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold">
+                  <option value="Semua">Semua Jenjang</option>
+                  <option value="Kelas 7">Kelas 7</option>
+                  <option value="Kelas 8">Kelas 8</option>
+                  <option value="Kelas 9">Kelas 9</option>
+                </select>
+                <button id="btn-bulk-delete" onclick="deleteSelectedPeserta()" class="hidden rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700">
+                  Hapus Terpilih
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-semibold text-slate-600">
+                    <th class="w-10 px-4 py-3"><input type="checkbox" id="check-all-peserta" onchange="toggleSelectAllPeserta(this.checked)" /></th>
+                    <th class="px-4 py-3">No. Punggung</th>
+                    <th class="px-4 py-3">Nama Peserta</th>
+                    <th class="px-4 py-3">Jenjang Kelas</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-peserta" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: MATERI MINGGU & KAMIS -->
+        <section id="tab-materi" class="tab-panel hidden space-y-5">
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 class="font-display text-base font-bold text-slate-900">Tambah Materi Kegiatan (Setiap Minggu &amp; Kamis)</h2>
+            <form onsubmit="addSesi(event)" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <input id="sesi-tanggal" type="date" required class="rounded-lg border border-slate-300 px-3 py-2 font-mono-num text-sm" />
+              <input id="sesi-judul" type="text" required placeholder="Judul materi kegiatan..." class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <button type="submit" class="rounded-lg bg-orange-600 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-700">
+                + Simpan Materi
+              </button>
+              <input id="sesi-desc" type="text" placeholder="Deskripsi drill / fokus latihan..." class="sm:col-span-4 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </form>
+            <p class="mt-2 text-xs text-slate-500">Catatan: Jika tanggal bukan hari Minggu atau Kamis, sistem otomatis menyesuaikan ke hari Minggu/Kamis terdekat.</p>
+          </div>
+
+          <div id="grid-materi" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+        </section>
+
+        <!-- TAB 4: REKAP & BUKTI -->
+        <section id="tab-rekap" class="tab-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div id="rekap-logo-slot" class="shrink-0"></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">SMP Negeri 25 Kota Bekasi</p>
+                <h2 class="font-display text-xl font-bold text-slate-900">Rekapitulasi Nilai &amp; Arsip Bukti Keterangan</h2>
+              </div>
+            </div>
+            <div class="no-print flex gap-2">
+              <button onclick="exportCSV()" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Unduh CSV</button>
+              <button onclick="window.print()" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Cetak Laporan</button>
+            </div>
+          </div>
+
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                    <th class="px-5 py-3">Nama Peserta</th>
+                    <th class="px-4 py-3">Jenjang</th>
+                    <th class="px-3 py-3 text-center">Hadir</th>
+                    <th class="px-3 py-3 text-center">Sakit</th>
+                    <th class="px-3 py-3 text-center">Ijin</th>
+                    <th class="px-3 py-3 text-center">Alpa</th>
+                    <th class="px-5 py-3 text-right">Rata-Rata Nilai</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-rekap" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div class="border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+              <h3 class="font-display text-base font-bold text-slate-900">Arsip Bukti Sakit, Ijin &amp; Alpa</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-semibold text-slate-600">
+                    <th class="px-5 py-3">Peserta</th>
+                    <th class="px-4 py-3">Pertemuan</th>
+                    <th class="px-4 py-3">Keterangan</th>
+                    <th class="px-5 py-3">Bukti Lampiran</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-bukti" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Upload & Pratinjau Bukti -->
+  <div id="modal-bukti" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+          <h3 class="font-display text-base font-bold text-slate-900">Bukti Keterangan Ketidakhadiran</h3>
+          <p id="modal-bukti-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeEvidenceModal()" class="rounded-lg px-2 py-1 text-sm font-bold text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="space-y-4 p-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Unggah Foto Surat Dokter / Surat Ijin / PDF (Maks 3 MB)</label>
+          <input id="modal-file-input" type="file" accept="image/*,.pdf" onchange="handleEvidenceFile(event)" class="mt-1.5 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border file:border-slate-300 file:bg-slate-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold" />
+        </div>
+        <div id="modal-preview-box" class="flex min-h-36 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
+          Belum ada berkas bukti yang diunggah.
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Catatan Keterangan</label>
+          <input id="modal-catatan" type="text" placeholder="Contoh: Surat dokter / ijin keluarga..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+      </div>
+      <div class="flex justify-between border-t border-slate-200 bg-slate-50 px-5 py-3">
+        <button onclick="removeEvidence()" class="text-xs font-semibold text-red-600 hover:underline">Hapus Bukti</button>
+        <div class="flex gap-2">
+          <button onclick="closeEvidenceModal()" class="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700">Tutup</button>
+          <button onclick="saveEvidenceModal()" class="rounded-lg bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-orange-700">Simpan Bukti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'smpn25_basket_html_v2';
+    const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const LOGO_PATH = '/assets/aistudio/WhatsApp_Image_2026-12-07_at_12.58.09_87cce3f3.jpeg';
+
+    const FALLBACK_SVG_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="h-full w-full">
+      <path d="M10 10 H54 V34 C54 47 32 56 32 56 C32 56 10 47 10 34 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.5"/>
+      <text x="32" y="24" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#ffffff">SMPN 25</text>
+      <circle cx="32" cy="36" r="7" fill="#facc15"/>
+      <text x="32" y="51" text-anchor="middle" font-family="sans-serif" font-size="6.5" font-weight="700" fill="#ffffff">BEKASI</text>
+    </svg>`;
+
+    function mountLogos() {
+      const slots = [
+        { id: 'sidebar-logo-slot', cls: 'h-9 w-9 rounded-md bg-white object-contain' },
+        { id: 'mobile-logo-slot', cls: 'h-8 w-8 rounded-md bg-white object-contain' },
+        { id: 'hero-logo-slot', cls: 'h-10 w-10 rounded-lg bg-white p-0.5 object-contain' },
+        { id: 'rekap-logo-slot', cls: 'h-11 w-11 rounded-lg border border-slate-200 bg-white p-0.5 object-contain' }
+      ];
+      slots.forEach(({ id, cls }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = `<img src="${LOGO_PATH}" alt="Logo SMPN 25 Kota Bekasi" class="${cls}" onerror="this.outerHTML='<div class=\\'${cls}\\'>${FALLBACK_SVG_LOGO.replace(/'/g, "\\'")}</div>'" />`;
+      });
+    }
+
+    const defaultState = {
+      peserta: [
+        { id: 'p1', nama: 'Raka Pratama', jenjang: 'Kelas 7', nomor: '04' },
+        { id: 'p2', nama: 'Nadia Kusuma', jenjang: 'Kelas 7', nomor: '11' },
+        { id: 'p3', nama: 'Dimas Aditya', jenjang: 'Kelas 8', nomor: '07' },
+        { id: 'p4', nama: 'Salsaabila Putri', jenjang: 'Kelas 8', nomor: '15' },
+        { id: 'p5', nama: 'Bagas Kurniawan', jenjang: 'Kelas 9', nomor: '23' },
+        { id: 'p6', nama: 'Aulia Rahman', jenjang: 'Kelas 9', nomor: '34' }
+      ],
+      sesi: [
+        { id: 's1', tanggal: '2026-12-03', hari: 'Kamis', judul: 'Shooting Mechanics (B.E.E.F) & Free Throw', desc: 'Keseimbangan kaki, siku 90 derajat, dan konsistensi free throw.' },
+        { id: 's2', tanggal: '2026-12-06', hari: 'Minggu', judul: 'Layup Footwork & Finishing Under Basket', desc: 'Irama langkah 1-2 layup kanan/kiri dan jump stop.' },
+        { id: 's3', tanggal: '2026-12-10', hari: 'Kamis', judul: 'Defensive Stance, Closeout & Box Out', desc: 'Lateral slide bertahan dan perebutan rebound.' },
+        { id: 's4', tanggal: '2026-12-13', hari: 'Minggu', judul: 'Half-Court Set Play & Scrimmage 5v5', desc: 'Simulasi pick and roll serta kerja sama tim.' }
+      ],
+      nilai: [
+        { sesiId: 's2', pesertaId: 'p1', status: 'Hadir', d: 88, p: 85, s: 82, k: 89, catatan: '', buktiName: '', buktiData: '' },
+        { sesiId: 's2', pesertaId: 'p2', status: 'Hadir', d: 85, p: 86, s: 87, k: 90, catatan: '', buktiName: '', buktiData: '' },
+        { sesiId: 's2', pesertaId: 'p3', status: 'Sakit', d: 0, p: 0, s: 0, k: 0, catatan: 'Demam, istirahat di rumah', buktiName: '', buktiData: '' },
+        { sesiId: 's2', pesertaId: 'p4', status: 'Hadir', d: 91, p: 90, s: 86, k: 92, catatan: '', buktiName: '', buktiData: '' },
+        { sesiId: 's2', pesertaId: 'p5', status: 'Ijin', d: 0, p: 0, s: 0, k: 0, catatan: 'Acara keluarga', buktiName: '', buktiData: '' },
+        { sesiId: 's2', pesertaId: 'p6', status: 'Hadir', d: 80, p: 83, s: 85, k: 88, catatan: '', buktiName: '', buktiData: '' }
+      ]
+    };
+
+    let state = loadState();
+    let activeTab = 'beranda';
+    let activeSesiId = state.sesi[1]?.id || state.sesi[0]?.id || '';
+    let selectedPesertaIds = new Set();
+    let modalTarget = null;
+    let pendingFile = null;
+
+    const TAB_LABELS = {
+      beranda: 'Beranda',
+      penilaian: 'Penilaian Sesi',
+      peserta: 'Peserta & Jenjang',
+      materi: 'Materi Minggu & Kamis',
+      rekap: 'Rekap & Bukti'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function resetDemoData() {
+      if (!confirm('Muat ulang data contoh awal?')) return;
+      state = JSON.parse(JSON.stringify(defaultState));
+      activeSesiId = state.sesi[1]?.id || state.sesi[0]?.id || '';
+      saveState();
+      renderAll();
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function hitungNilai(r) {
+      return Math.round(((r.d * 0.25) + (r.p * 0.25) + (r.s * 0.30) + (r.k * 0.20)) * 10) / 10;
+    }
+
+    function snapMingguKamis(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const day = dt.getDay();
+      if (day === 0) return { tanggal: dateStr, hari: 'Minggu' };
+      if (day === 4) return { tanggal: dateStr, hari: 'Kamis' };
+      const distThu = (4 - day + 7) % 7 || 7;
+      const distSun = (7 - day) % 7 || 7;
+      dt.setDate(dt.getDate() + Math.min(distThu, distSun));
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return { tanggal: `${yy}-${mm}-${dd}`, hari: HARI_ID[dt.getDay()] };
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.getElementById('breadcrumb-label').textContent = TAB_LABELS[tab] || 'Beranda';
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm whitespace-nowrap transition-colors ${
+          active ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900'
+        }`;
+      });
+      document.querySelectorAll('.nav-btn-m').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn-m rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+          active ? 'bg-orange-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+        }`;
+      });
+      renderAll();
+    }
+
+    function renderBeranda() {
+      const sortedSesi = [...state.sesi].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      const latest = sortedSesi[0];
+      const latestBox = document.getElementById('hero-latest-sesi');
+      if (latest) {
+        latestBox.innerHTML = `
+          <p class="text-xs text-slate-300">Sesi Terjadwal · <span class="font-mono-num text-orange-300">${esc(latest.hari)}, ${esc(latest.tanggal)}</span></p>
+          <p class="mt-0.5 truncate text-sm font-semibold text-white">${esc(latest.judul)}</p>
+        `;
+      } else {
+        latestBox.innerHTML = `<p class="text-xs text-slate-300">Belum ada jadwal sesi.</p>`;
+      }
+
+      const hadirList = state.nilai.filter((r) => r.status === 'Hadir');
+      const avg = hadirList.length
+        ? (hadirList.reduce((sum, r) => sum + hitungNilai(r), 0) / hadirList.length).toFixed(1)
+        : '0.0';
+      const absen = state.nilai.filter((r) => r.status !== 'Hadir');
+      const belumBukti = absen.filter((r) => !r.buktiData).length;
+      const hadirPct = state.nilai.length ? Math.round((hadirList.length / state.nilai.length) * 100) : 0;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-medium text-slate-500">Peserta Aktif</p>
+          <p class="mt-2 font-mono-num text-2xl font-bold text-slate-900">${state.peserta.length}</p>
+          <p class="mt-1 text-xs text-slate-500">Tersebar di Kelas 7, 8 &amp; 9</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-medium text-slate-500">Tingkat Kehadiran</p>
+          <p class="mt-2 font-mono-num text-2xl font-bold text-emerald-700">${hadirPct}%</p>
+          <p class="mt-1 text-xs text-slate-500">Dari ${state.nilai.length} catatan presensi</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-medium text-slate-500">Rata-Rata Nilai Teknik</p>
+          <p class="mt-2 font-mono-num text-2xl font-bold text-orange-600">${avg}</p>
+          <p class="mt-1 text-xs text-slate-500">Dribbling, Passing, Shooting, Kerja Sama</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-medium text-slate-500">Status Bukti Ijin/Sakit</p>
+          <p class="mt-2 font-mono-num text-2xl font-bold text-amber-700">${belumBukti > 0 ? `${belumBukti} Belum` : 'Lengkap'}</p>
+          <p class="mt-1 text-xs text-slate-500">Total ${absen.length} catatan ketidakhadiran</p>
+        </div>
+      `;
+
+      // Chart Jenjang
+      const jenjangList = ['Kelas 7', 'Kelas 8', 'Kelas 9'];
+      document.getElementById('beranda-chart-jenjang').innerHTML = jenjangList.map((j) => {
+        const members = state.peserta.filter((p) => p.jenjang === j);
+        const ids = new Set(members.map((m) => m.id));
+        const h = state.nilai.filter((r) => ids.has(r.pesertaId) && r.status === 'Hadir');
+        const val = h.length ? (h.reduce((sum, r) => sum + hitungNilai(r), 0) / h.length) : 0;
+        return `
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold text-slate-800">${j} <span class="font-normal text-slate-500">· ${members.length} peserta</span></span>
+              <span class="font-mono-num font-semibold text-slate-900">${h.length ? val.toFixed(1) : '—'}</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-orange-600" style="width:${h.length ? Math.min(100, val) : 0}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Jadwal Minggu/Kamis
+      document.getElementById('beranda-jadwal-list').innerHTML = sortedSesi.slice(0, 5).map((s) => `
+        <button onclick="activeSesiId='${esc(s.id)}'; switchTab('penilaian');" class="flex w-full items-center justify-between gap-4 py-3 text-left hover:bg-slate-50 px-2 -mx-2 rounded-lg">
+          <div class="min-w-0">
+            <p class="text-xs text-slate-500"><span class="font-semibold text-slate-800">${esc(s.hari)}</span> · <span class="font-mono-num">${esc(s.tanggal)}</span></p>
+            <p class="mt-0.5 truncate text-sm font-semibold text-slate-900">${esc(s.judul)}</p>
+          </div>
+          <span class="shrink-0 text-xs font-semibold text-orange-600">Buka →</span>
+        </button>
+      `).join('');
+
+      // Tabel absen
+      document.getElementById('beranda-absen-tbody').innerHTML = absen.length ? absen.map((r) => {
+        const p = state.peserta.find((x) => x.id === r.pesertaId);
+        const s = state.sesi.find((x) => x.id === r.sesiId);
+        if (!p || !s) return '';
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-6 py-3 font-semibold text-slate-900">${esc(p.nama)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${esc(p.jenjang)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600"><span class="font-mono-num">${esc(s.hari)}, ${esc(s.tanggal)}</span><span class="block text-slate-400 truncate max-w-xs">${esc(s.judul)}</span></td>
+            <td class="px-4 py-3 text-xs font-semibold ${r.status === 'Sakit' ? 'text-amber-700' : r.status === 'Ijin' ? 'text-sky-700' : 'text-red-700'}">${esc(r.status)}</td>
+            <td class="px-4 py-3 text-xs">${r.buktiData ? `<span class="font-medium text-emerald-700">${esc(r.buktiName)}</span>` : `<span class="font-medium text-amber-700">Belum ada bukti</span>`}</td>
+            <td class="px-6 py-3 text-right">
+              <button onclick="openEvidenceModal('${esc(s.id)}','${esc(p.id)}')" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                ${r.buktiData ? 'Lihat Bukti' : 'Upload Bukti'}
+              </button>
+            </td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="6" class="px-6 py-8 text-center text-xs text-slate-500">Semua peserta hadir penuh.</td></tr>`;
+    }
+
+    function onChangeSesi(id) { activeSesiId = id; renderPenilaian(); }
+
+    function getRecord(sesiId, pesertaId) {
+      return state.nilai.find((r) => r.sesiId === sesiId && r.pesertaId === pesertaId) || {
+        sesiId, pesertaId, status: 'Hadir', d: 80, p: 80, s: 80, k: 85, catatan: '', buktiName: '', buktiData: ''
+      };
+    }
+
+    function upsertRecord(rec) {
+      const idx = state.nilai.findIndex((r) => r.sesiId === rec.sesiId && r.pesertaId === rec.pesertaId);
+      if (idx >= 0) state.nilai[idx] = rec; else state.nilai.push(rec);
+      saveState();
+    }
+
+    function setStatus(pesertaId, status) {
+      const rec = getRecord(activeSesiId, pesertaId);
+      rec.status = status;
+      if (status !== 'Hadir') { rec.d = 0; rec.p = 0; rec.s = 0; rec.k = 0; }
+      else if (rec.d === 0 && rec.p === 0) { rec.d = 80; rec.p = 80; rec.s = 80; rec.k = 85; }
+      upsertRecord(rec);
+      renderPenilaian();
+      if (status !== 'Hadir' && !rec.buktiData) openEvidenceModal(activeSesiId, pesertaId);
+    }
+
+    function setScore(pesertaId, field, val) {
+      const num = Math.max(0, Math.min(100, Number(val) || 0));
+      const rec = getRecord(activeSesiId, pesertaId);
+      rec.status = 'Hadir';
+      rec[field] = num;
+      upsertRecord(rec);
+      renderPenilaian();
+    }
+
+    function renderPenilaian() {
+      const select = document.getElementById('select-sesi');
+      const sortedSesi = [...state.sesi].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      select.innerHTML = sortedSesi.map((s) =>
+        `<option value="${esc(s.id)}" ${s.id === activeSesiId ? 'selected' : ''}>${esc(s.hari)}, ${esc(s.tanggal)} — ${esc(s.judul)}</option>`
+      ).join('');
+      const sesi = sortedSesi.find((s) => s.id === activeSesiId) || sortedSesi[0];
+      if (!sesi) return;
+      activeSesiId = sesi.id;
+
+      document.getElementById('active-sesi-meta').textContent = `Hari ${sesi.hari} · ${sesi.tanggal}`;
+      document.getElementById('active-sesi-title').textContent = sesi.judul;
+      document.getElementById('active-sesi-desc').textContent = sesi.desc;
+
+      const jenjangFilter = document.getElementById('filter-jenjang-nilai').value;
+      const list = state.peserta.filter((p) => jenjangFilter === 'Semua' || p.jenjang === jenjangFilter);
+
+      document.getElementById('tbody-penilaian').innerHTML = list.map((p) => {
+        const rec = state.nilai.find((r) => r.sesiId === sesi.id && r.pesertaId === p.id);
+        const st = rec?.status || '';
+        const isAbsent = st === 'Sakit' || st === 'Ijin' || st === 'Alpa';
+        const total = rec && st === 'Hadir' ? hitungNilai(rec).toFixed(1) : '—';
+
+        const statusBtns = ['Hadir', 'Sakit', 'Ijin', 'Alpa'].map((opt) => {
+          const active = st === opt;
+          const cls = active
+            ? opt === 'Hadir' ? 'bg-emerald-600 text-white' : opt === 'Sakit' ? 'bg-amber-600 text-white' : opt === 'Ijin' ? 'bg-sky-600 text-white' : 'bg-red-600 text-white'
+            : 'text-slate-600 hover:text-slate-900';
+          return `<button type="button" onclick="setStatus('${esc(p.id)}','${opt}')" class="rounded px-2 py-1 text-xs font-semibold ${cls}">${opt}</button>`;
+        }).join('');
+
+        const scoreCols = isAbsent
+          ? `<td colspan="4" class="px-4 py-3 text-center text-xs text-slate-400">Tidak dinilai (${esc(st)})</td>`
+          : ['d', 'p', 's', 'k'].map((f) =>
+              `<td class="px-2 py-2.5 text-center"><input type="number" min="0" max="100" value="${rec ? rec[f] : ''}" placeholder="—" onchange="setScore('${esc(p.id)}','${f}',this.value)" class="w-14 rounded-lg border border-slate-200 py-1 text-center font-mono-num text-xs font-semibold" /></td>`
+            ).join('');
+
+        const buktiBtn = isAbsent
+          ? `<button type="button" onclick="openEvidenceModal('${esc(sesi.id)}','${esc(p.id)}')" class="rounded-lg border px-2.5 py-1 text-xs font-semibold ${rec?.buktiData ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-300 bg-amber-50 text-amber-800'}">${rec?.buktiData ? 'Lihat Bukti' : 'Upload Bukti'}</button>`
+          : `<span class="text-xs text-slate-400">—</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-5 py-3"><p class="font-semibold text-slate-900">#${esc(p.nomor)} ${esc(p.nama)}</p><p class="text-xs text-slate-500">${esc(p.jenjang)}</p></td>
+            <td class="px-4 py-3"><div class="inline-flex rounded-lg bg-slate-100 p-0.5">${statusBtns}</div></td>
+            ${scoreCols}
+            <td class="px-4 py-3 text-right font-mono-num font-bold text-slate-900">${total}</td>
+            <td class="px-5 py-3">${buktiBtn}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function addPeserta(e) {
+      e.preventDefault();
+      const nama = document.getElementById('inp-nama').value.trim();
+      const jenjang = document.getElementById('inp-jenjang').value;
+      const nomor = document.getElementById('inp-nomor').value.trim() || '00';
+      if (!nama) return;
+      state.peserta.push({ id: `p-${Date.now()}`, nama, jenjang, nomor });
+      document.getElementById('inp-nama').value = '';
+      document.getElementById('inp-nomor').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function deletePeserta(id) {
+      const target = state.peserta.find((p) => p.id === id);
+      if (!target || !confirm(`Hapus peserta "${target.nama}" (${target.jenjang})?`)) return;
+      state.peserta = state.peserta.filter((p) => p.id !== id);
+      state.nilai = state.nilai.filter((r) => r.pesertaId !== id);
+      selectedPesertaIds.delete(id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleSelectPeserta(id, checked) {
+      if (checked) selectedPesertaIds.add(id); else selectedPesertaIds.delete(id);
+      renderPeserta();
+    }
+
+    function toggleSelectAllPeserta(checked) {
+      const filter = document.getElementById('filter-jenjang-peserta').value;
+      state.peserta.filter((p) => filter === 'Semua' || p.jenjang === filter)
+        .forEach((p) => checked ? selectedPesertaIds.add(p.id) : selectedPesertaIds.delete(p.id));
+      renderPeserta();
+    }
+
+    function deleteSelectedPeserta() {
+      if (selectedPesertaIds.size === 0 || !confirm(`Hapus ${selectedPesertaIds.size} peserta terpilih?`)) return;
+      state.peserta = state.peserta.filter((p) => !selectedPesertaIds.has(p.id));
+      state.nilai = state.nilai.filter((r) => !selectedPesertaIds.has(r.pesertaId));
+      selectedPesertaIds.clear();
+      saveState();
+      renderAll();
+    }
+
+    function renderPeserta() {
+      const filter = document.getElementById('filter-jenjang-peserta').value;
+      const list = state.peserta.filter((p) => filter === 'Semua' || p.jenjang === filter);
+      const bulkBtn = document.getElementById('btn-bulk-delete');
+      if (selectedPesertaIds.size > 0) {
+        bulkBtn.classList.remove('hidden');
+        bulkBtn.textContent = `Hapus Terpilih (${selectedPesertaIds.size})`;
+      } else bulkBtn.classList.add('hidden');
+
+      document.getElementById('tbody-peserta').innerHTML = list.map((p) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="px-4 py-3"><input type="checkbox" ${selectedPesertaIds.has(p.id) ? 'checked' : ''} onchange="toggleSelectPeserta('${esc(p.id)}', this.checked)" /></td>
+          <td class="px-4 py-3 font-mono-num font-bold text-slate-500">#${esc(p.nomor)}</td>
+          <td class="px-4 py-3 font-semibold text-slate-900">${esc(p.nama)}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">${esc(p.jenjang)}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="deletePeserta('${esc(p.id)}')" class="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Hapus</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function addSesi(e) {
+      e.preventDefault();
+      const rawDate = document.getElementById('sesi-tanggal').value;
+      const judul = document.getElementById('sesi-judul').value.trim();
+      const desc = document.getElementById('sesi-desc').value.trim() || 'Latihan rutin teknik dasar bola basket.';
+      if (!rawDate || !judul) return;
+      const fixed = snapMingguKamis(rawDate);
+      const newSesi = { id: `s-${Date.now()}`, tanggal: fixed.tanggal, hari: fixed.hari, judul, desc };
+      state.sesi.push(newSesi);
+      activeSesiId = newSesi.id;
+      document.getElementById('sesi-judul').value = '';
+      document.getElementById('sesi-desc').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function renderMateri() {
+      const sorted = [...state.sesi].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      document.getElementById('grid-materi').innerHTML = sorted.map((s) => `
+        <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+          <div>
+            <p class="text-xs font-semibold ${s.hari === 'Minggu' ? 'text-orange-600' : 'text-sky-700'}">Hari ${esc(s.hari)} · <span class="font-mono-num text-slate-500">${esc(s.tanggal)}</span></p>
+            <h3 class="mt-1 font-display text-base font-bold text-slate-900">${esc(s.judul)}</h3>
+            <p class="mt-1.5 text-xs text-slate-600">${esc(s.desc)}</p>
+          </div>
+          <div class="mt-4 flex justify-end border-t border-slate-100 pt-3">
+            <button onclick="activeSesiId='${esc(s.id)}'; switchTab('penilaian');" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-600">Buka Penilaian →</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderRekap() {
+      document.getElementById('tbody-rekap').innerHTML = state.peserta.map((p) => {
+        const recs = state.nilai.filter((r) => r.pesertaId === p.id);
+        const h = recs.filter((r) => r.status === 'Hadir');
+        const s = recs.filter((r) => r.status === 'Sakit').length;
+        const i = recs.filter((r) => r.status === 'Ijin').length;
+        const a = recs.filter((r) => r.status === 'Alpa').length;
+        const avg = h.length ? (h.reduce((sum, r) => sum + hitungNilai(r), 0) / h.length).toFixed(1) : '—';
+        return `
+          <tr>
+            <td class="px-5 py-3 font-semibold text-slate-900">${esc(p.nama)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${esc(p.jenjang)}</td>
+            <td class="px-3 py-3 text-center font-mono-num text-xs font-semibold text-emerald-700">${h.length}</td>
+            <td class="px-3 py-3 text-center font-mono-num text-xs text-amber-700">${s}</td>
+            <td class="px-3 py-3 text-center font-mono-num text-xs text-sky-700">${i}</td>
+            <td class="px-3 py-3 text-center font-mono-num text-xs text-red-700">${a}</td>
+            <td class="px-5 py-3 text-right font-mono-num font-bold text-slate-900">${avg}</td>
+          </tr>`;
+      }).join('');
+
+      const absen = state.nilai.filter((r) => r.status !== 'Hadir');
+      document.getElementById('tbody-bukti').innerHTML = absen.length ? absen.map((r) => {
+        const p = state.peserta.find((x) => x.id === r.pesertaId);
+        const s = state.sesi.find((x) => x.id === r.sesiId);
+        if (!p || !s) return '';
+        return `
+          <tr>
+            <td class="px-5 py-3 font-semibold">${esc(p.nama)} <span class="text-xs font-normal text-slate-500">(${esc(p.jenjang)})</span></td>
+            <td class="px-4 py-3 text-xs text-slate-600">${esc(s.hari)}, ${esc(s.tanggal)}</td>
+            <td class="px-4 py-3 text-xs font-semibold">${esc(r.status)}</td>
+            <td class="px-5 py-3"><button onclick="openEvidenceModal('${esc(s.id)}','${esc(p.id)}')" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">${r.buktiData ? esc(r.buktiName) : 'Upload Bukti'}</button></td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="4" class="px-5 py-6 text-center text-xs text-slate-500">Belum ada catatan Sakit, Ijin, atau Alpa.</td></tr>`;
+    }
+
+    function openEvidenceModal(sesiId, pesertaId) {
+      modalTarget = { sesiId, pesertaId };
+      pendingFile = null;
+      const p = state.peserta.find((x) => x.id === pesertaId);
+      const s = state.sesi.find((x) => x.id === sesiId);
+      const rec = getRecord(sesiId, pesertaId);
+      document.getElementById('modal-bukti-subtitle').textContent = `${p?.nama || ''} (${p?.jenjang || ''}) · ${rec.status} · ${s?.hari || ''}, ${s?.tanggal || ''}`;
+      document.getElementById('modal-catatan').value = rec.catatan || '';
+      document.getElementById('modal-file-input').value = '';
+      renderPreviewBox(rec.buktiName, rec.buktiData);
+      const modal = document.getElementById('modal-bukti');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEvidenceModal() {
+      const modal = document.getElementById('modal-bukti');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderPreviewBox(name, dataUrl) {
+      const box = document.getElementById('modal-preview-box');
+      if (!dataUrl) { box.innerHTML = 'Belum ada berkas bukti yang diunggah.'; return; }
+      if (dataUrl.startsWith('data:application/pdf')) {
+        box.innerHTML = `<div class="text-center"><p class="font-semibold text-slate-800">${esc(name)}</p><a href="${dataUrl}" download="${esc(name)}" class="mt-2 inline-block text-orange-600 underline">Unduh PDF</a></div>`;
+      } else {
+        box.innerHTML = `<img src="${dataUrl}" alt="Bukti" class="max-h-60 rounded object-contain" />`;
+      }
+    }
+
+    function handleEvidenceFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) { alert('Ukuran berkas maksimal 3 MB.'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingFile = { name: file.name, dataUrl: reader.result };
+        renderPreviewBox(file.name, reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveEvidenceModal() {
+      if (!modalTarget) return;
+      const rec = getRecord(modalTarget.sesiId, modalTarget.pesertaId);
+      rec.catatan = document.getElementById('modal-catatan').value.trim();
+      if (pendingFile) { rec.buktiName = pendingFile.name; rec.buktiData = pendingFile.dataUrl; }
+      upsertRecord(rec);
+      closeEvidenceModal();
+      renderAll();
+    }
+
+    function removeEvidence() {
+      if (!modalTarget) return;
+      const rec = getRecord(modalTarget.sesiId, modalTarget.pesertaId);
+      rec.buktiName = '';
+      rec.buktiData = '';
+      upsertRecord(rec);
+      closeEvidenceModal();
+      renderAll();
+    }
+
+    function exportCSV() {
+      const rows = [['Nama Peserta', 'Jenjang Kelas', 'Hadir', 'Sakit', 'Ijin', 'Alpa', 'Rata-Rata Nilai']];
+      state.peserta.forEach((p) => {
+        const recs = state.nilai.filter((r) => r.pesertaId === p.id);
+        const h = recs.filter((r) => r.status === 'Hadir');
+        const avg = h.length ? (h.reduce((sum, r) => sum + hitungNilai(r), 0) / h.length).toFixed(1) : '0';
+        rows.push([`"${p.nama}"`, `"${p.jenjang}"`, h.length, recs.filter((r) => r.status === 'Sakit').length, recs.filter((r) => r.status === 'Ijin').length, recs.filter((r) => r.status === 'Alpa').length, avg]);
+      });
+      const csv = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rekap-penilaian-basket-smpn25.csv';
+      a.click();
+    }
+
+    function renderAll() {
+      renderBeranda();
+      renderPenilaian();
+      renderPeserta();
+      renderMateri();
+      renderRekap();
+    }
+
+    mountLogos();
+    switchTab('beranda');
+  </script>
+</body>
+</html>
